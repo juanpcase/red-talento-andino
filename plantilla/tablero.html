@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Talento Andino · Tablero integral de afiliados</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e4e7ec;--acc:#1f4e79;
+--ok:#2e7d32;--pre:#f2b705;--rie:#e8710a;--cri:#c62828;--na:#98a2b3}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--acc);color:#fff;padding:14px 24px}header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:12px}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1300px;margin:auto}.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}.card{overflow-x:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 4px;font-size:14px}.card .q{margin:0 0 12px;color:var(--mut);font-size:12px}
+.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px}.kpi .s{font-size:12px;margin-top:4px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar .lb{width:170px;font-size:12px;color:var(--ink);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{flex:1;background:#eef1f5;border-radius:4px;height:18px;position:relative}.bar .fi{height:100%;border-radius:4px;background:var(--acc)}
+.bar .nu{width:120px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:6px 0}.stack div{color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f2f4f7;position:sticky;top:0;cursor:pointer}
+.tw{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pill{padding:2px 8px;border-radius:10px;color:#fff;font-size:11px;white-space:nowrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}select,input{padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:#fff}
+.note{font-size:12px;color:var(--mut);margin-top:8px}.warn{background:#fff8e6;border:1px solid #f5d48b;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.cols div{background:#f8f9fb;border-radius:8px;padding:10px}.cols b{display:block;font-size:18px}
+.evlist{display:flex;flex-wrap:wrap;gap:4px}.evlist span{font-size:11px;padding:3px 6px;border-radius:4px;background:#eef1f5}.evlist span.y{background:var(--acc);color:#fff}
+nav{position:sticky;top:0;z-index:5}.gbar{position:sticky;top:45px;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}.gbar select{padding:5px 7px;font-size:12px}
+.btn{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}.btn.p{background:var(--acc);color:#fff}
+.seg{display:flex;flex-direction:column;gap:6px}.seg .v{font-size:26px;font-weight:700}.seg textarea{width:100%;height:140px;font-size:11px;display:none}
+.txt{border-left:3px solid var(--acc);background:#f8f9fb;padding:8px 10px;margin:6px 0;font-size:12px;border-radius:0}.txt small{color:var(--mut);display:block}
+footer{text-align:center;color:var(--mut);font-size:11px;padding:20px}
+nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}nav button{white-space:nowrap}
+nav button.hot{background:#fdecea;color:var(--cri);border-bottom-color:var(--cri);font-weight:700;border-radius:8px 8px 0 0}
+nav .bd{background:var(--cri);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
+.kpi.go{cursor:pointer;border-color:var(--cri)}.kpi.go:hover{background:#fff7f6}.kpi.go .v{color:var(--cri)}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:5px solid var(--cri);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.hero h2{margin:0;font-size:18px}.hero p{margin:2px 0 0;color:var(--mut);font-size:12px}.hero select{font-size:14px;padding:8px 10px;min-width:220px}
+.bk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.bk button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font-size:12px;cursor:pointer}.bk button.on{background:var(--cri);border-color:var(--cri);color:#fff}
+.algrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));max-height:640px;overflow:auto;padding-right:4px}
+.al{border:1px solid var(--line);border-left:4px solid var(--cri);border-radius:0 8px 8px 0;padding:10px 12px;background:#fff;cursor:pointer;font-size:12px}.al:hover{background:#fff7f6}
+.al .h{display:flex;justify-content:space-between;align-items:center;gap:6px}.al .d{font-weight:700;color:var(--cri);font-size:13px}.al .m{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.al .m span{background:#f2f4f7;border-radius:4px;padding:2px 6px;font-size:11px}.al .a{color:var(--ink)}
+.tile{cursor:pointer}.tile.r .v{color:var(--cri)}.tile.o .v{color:var(--rie)}.tile.y .v{color:#b38600}
+details.card summary{cursor:pointer;font-weight:600;font-size:14px}details.card[open] summary{margin-bottom:10px}
+.banner{background:#fdecea;border:1px solid #f5b5b0;border-left:5px solid var(--cri);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.ftog{display:none}
+@media(max-width:760px){main{padding:12px 10px}header{padding:10px 12px}header h1{font-size:16px}header p{font-size:11px}
+ nav{padding:0 6px}nav button{padding:10px 9px;font-size:13px}.gbar{position:static;padding:8px 10px}.gbar select{flex:1 1 46%;display:none}.gbar.open select{display:block}.ftog{display:inline-block}.gbar .fl{display:none}
+ .kpi .v{font-size:21px}.card{padding:12px}.bar .lb{width:38%}.bar .nu{width:auto;min-width:70px}th,td{padding:5px 6px}.hero select{min-width:0;width:100%}}
+
+/* v4: lectura más fácil */
+body{font-size:15px;line-height:1.45}main{max-width:1440px;padding:22px 28px}
+header{padding:16px 28px}header h1{font-size:22px}header p{font-size:13px;opacity:.9}
+nav{padding:0 28px}nav button{font-size:15px;padding:13px 16px}
+.gbar{padding:10px 28px;font-size:13px}.gbar select{font-size:13px;padding:7px 9px}
+.card{padding:18px 20px;border-radius:12px}.card h3{font-size:17px;margin-bottom:2px}.card .q{font-size:13.5px;margin-bottom:14px}
+.sec{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px;display:flex;align-items:center;gap:10px}.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{display:flex;flex-direction:column;justify-content:center;min-height:118px}.kpi .v{font-size:36px;line-height:1.1}.kpi .l{font-size:14.5px;font-weight:600;color:var(--ink);margin-top:4px}.kpi .s{font-size:13px;color:var(--mut)}
+.kpi.go{background:#fff5f4}.vt{display:flex;gap:18px}.vt div{display:flex;flex-direction:column}.vt b{font-size:30px;line-height:1.1}.vt small{font-size:12px;color:var(--mut)}
+.bar{margin:8px 0}.bar .lb{font-size:14px;width:200px}.bar .tr{height:22px}.bar .nu{font-size:13.5px;width:130px}
+table{font-size:13.5px}th,td{padding:9px 10px}.note{font-size:13px}.leg{font-size:13px}.stack{height:34px}.stack div{font-size:13px;font-weight:600}
+.cols b{font-size:24px}.cols div{font-size:13.5px}
+.al{font-size:13.5px}.al .d{font-size:15px}.al .m span{font-size:12.5px}.bk button{font-size:13.5px;padding:7px 14px}
+.hero h2{font-size:22px}.hero p{font-size:14px}
+@media(max-width:1100px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){main{padding:12px}.kpi{min-height:96px}.kpi .v{font-size:28px}.vt b{font-size:24px}.bar .lb{width:40%;font-size:13px}.k4{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:17px}}
+
+/* v4.1: paleta para descansar la vista */
+:root{--bg:#eef2f7;--line:#dde3ec;--th:#dbe6f2;--zebra:#f6f9fc;--hov:#eaf1fa;--tint:#f3f7fb}
+.card{box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.card h3{color:var(--acc)}
+table{border:1px solid var(--line);border-radius:8px;overflow:hidden;border-collapse:separate;border-spacing:0}
+th{background:var(--th);color:var(--acc);font-weight:700;border-bottom:1px solid #c7d5e6}
+tbody tr:nth-child(even) td,table tr:nth-child(odd):not(:first-child) td{background:var(--zebra)}
+table tr:hover td{background:var(--hov)}
+td{border-bottom:1px solid #edf1f6}
+.tw{border-color:var(--line)}
+.bar .tr{background:#e3e9f1}
+.cols div{background:var(--tint);border:1px solid #e3eaf3}
+.kpi{border-top:4px solid var(--acc)}.kpi.go{border-top-color:var(--cri)}
+.gbar{background:var(--tint)}nav{background:#fff}
+.sec{color:var(--acc)}.sec:after{background:#c7d5e6}
+.hero{background:linear-gradient(0deg,#fff,#fff)}
+td.h1{background:#e8f5e9!important;color:#1b5e20;font-weight:600}td.h2{background:#fff8e1!important;color:#8a6100;font-weight:600}td.h3{background:#fff1e6!important;color:#a14a00;font-weight:600}td.h4{background:#fdecea!important;color:#9b1c1c;font-weight:600}
+#comK{grid-template-columns:repeat(5,minmax(0,1fr))}.tile.r{border-top-color:var(--cri)}.tile.o{border-top-color:var(--rie)}.tile.y{border-top-color:var(--pre)}
+@media(max-width:1100px){#comK{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){#comK{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#evBars td:nth-child(2),#satT td:nth-child(2){white-space:nowrap}.ok{background:#e8f5e9!important;color:#1b5e20;font-weight:600}
+.demo{background:#fff8e6;border-bottom:1px solid #f5d48b;color:#6b4e00;font-size:13px;padding:7px 28px}@media(max-width:760px){.demo{padding:7px 12px}}
+</style></head><body>
+<header><h1>Red Talento Andino · Tablero integral de afiliados</h1>
+<p id="sub">Afiliación, participación, satisfacción y NPS en una sola vista</p></header>
+<nav id="nav"></nav>
+<div class="gbar" id="gf"></div>
+<div class="demo"><b>Demostración.</b> Organización y datos ficticios, generados por simulación.</div>
+<main>
+<section class="tab" id="t-dir">
+ <div class="sec">Estado de la base</div>
+ <div class="grid k4" id="kpis"></div>
+ <div class="sec">Riesgo de no renovación</div>
+ <div class="grid c2">
+  <div class="card"><h3>Semáforo de salud</h3><p class="q">Según participación de los últimos 12 meses</p><div id="semStack"></div><div class="leg" id="semLeg"></div><div id="semCat" style="margin-top:14px"></div></div>
+  <div class="card"><h3>Vencimientos por mes</h3><p class="q">Total que vence · entre paréntesis, cuántos llegan en riesgo</p><div id="venc"></div></div>
+ </div>
+ <div class="sec">Uso de la oferta y experiencia</div>
+ <div class="grid c2">
+  <div class="card"><h3>Uso por línea de la oferta</h3><p class="q" id="linQ"></p><div id="lineas"></div></div>
+  <div class="card"><h3>Satisfacción y NPS</h3><p class="q" id="satQ"></p><div id="sat"></div></div>
+ </div>
+ <div class="sec">Composición y movimiento</div>
+ <div class="grid c2">
+  <div class="card"><h3>Altas y renovaciones</h3><p class="q">Nuevos afiliados por mes (últimos 12 meses)</p><div id="mov"></div></div>
+  <div class="card"><h3>Distribución de afiliados</h3><p class="q">Activos por categoría</p><div class="filters"><select id="dDim"><option value="tipo">Tipo</option><option value="sector">Sector</option><option value="tam">Tamaño</option><option value="ciudad">Ciudad</option><option value="nivel">Nivel</option></select></div><div id="dist"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>¿Cuántas personas participan por empresa?</h3><p class="q">Empresas activas · últimos 12 meses</p><div class="grid c2"><div id="pEmp"></div><div id="pCar"></div></div></div>
+ </div>
+</section>
+<section class="tab" id="t-com">
+ <div class="hero"><div><h2>Mi cartera</h2><p>Afiliados que vencen pronto y pueden no renovar, con el motivo y la acción sugerida.</p></div><select id="cKam"></select></div>
+ <div class="grid k4" id="comK" style="margin-bottom:14px"></div>
+ <div class="card"><h3>Alertas de no renovación</h3><p class="q">Vence pronto + semáforo en Riesgo o Crítico (Prioridad Alta). Clic en una alerta para ver la ficha.</p><div class="bk" id="bk"></div><div class="algrid" id="alerts"></div></div>
+ <details class="card" style="margin-top:14px"><summary>Lista completa de la cartera</summary>
+  <div class="filters"><select id="fVen"><option value="30">Vencen en 30 días</option><option value="60">Vencen en 60 días</option><option value="90" selected>Vencen en 90 días</option><option value="all">Todos los activos</option></select><select id="fSem"></select><select id="fPri"></select><input id="fTxt" placeholder="Buscar ID_EMPRESA"><button class="btn" id="bCom">Descargar CSV</button></div>
+  <div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  <p class="note">Clic en una fila para abrir la ficha · clic en un encabezado para ordenar.</p></details>
+ <div class="card" style="margin-top:14px"><h3>Cartera por ejecutiva</h3><p class="q">Vencimientos, alertas, participación y satisfacción de cada cartera</p><div style="overflow-x:auto" id="kamT"></div></div>
+</section>
+<section class="tab" id="t-exp">
+ <div class="sec">Eventos del periodo</div>
+ <div class="grid c2">
+  <div class="card" style="grid-column:1/-1"><h3>Eventos del periodo: asistentes, empresas afiliadas y satisfacción</h3><p class="q">Alcance y calificación de cada espacio</p><div id="evBars"></div></div>
+</div><div class="sec">Qué convoca y cómo lo califican</div><div class="grid c2">
+  <div class="card"><h3>Líneas por nivel de afiliación</h3><p class="q">% de empresas de cada nivel que usaron la línea</p><div id="linSeg"></div></div>
+  <div class="card"><h3>Satisfacción y NPS por formato y trimestre</h3><p class="q">Escala 1–5 · NPS = % promotores (9–10) − % detractores (0–6)</p><div id="satT"></div></div>
+</div><div class="sec">Experiencia y percepción</div><div class="grid c2">
+  <div class="card"><h3>Satisfacción y NPS por línea</h3><p class="q">Solo respuestas que indican el evento (formulario nuevo)</p><div id="satL"></div></div>
+  <div class="card"><h3>Hallazgo: conciencia de la afiliación</h3><p class="q">¿Saben los asistentes que su empresa está afiliada?</p><div id="aw"></div></div>
+ </div>
+</section>
+<section class="tab" id="t-voz">
+ <div class="sec">Lo que dicen los asistentes</div>
+ <div class="grid c2">
+  <div class="card"><h3>Temas que piden los asistentes</h3><p class="q">Menciones en las encuestas (opciones marcadas y respuestas abiertas clasificadas por palabras clave)</p><div id="temas"></div></div>
+  <div class="card"><h3>Comentarios</h3><p class="q">Qué mejorar y qué más gustó</p><div class="filters"><select id="vTipo"><option value="">Todos</option><option>Qué mejorar</option><option>Lo que más gustó</option></select></div><div id="textos" style="max-height:520px;overflow:auto"></div></div>
+ </div>
+</section>
+<section class="tab" id="t-seg">
+ <div class="sec">Listas para comunicaciones</div>
+ <div class="warn"><b>Segmentos para comunicaciones.</b> Cada lista se descarga en CSV con IDs seudónimos. La organización los cruza con su propia base para contactar, solo con bases propias y respetando la autorización de datos de cada persona. Los segmentos respetan los filtros de la barra superior.</div>
+ <div class="grid k4" id="segs" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"></div>
+</section>
+<section class="tab" id="t-fic">
+ <div class="sec">Perfil integral del afiliado</div>
+ <div class="filters"><select id="fEmp"></select></div>
+ <div id="ficha"></div>
+</section>
+<section class="tab" id="t-met">
+ <div class="sec">Modelo de riesgo y datos</div>
+ <div class="grid c2">
+  <div class="card"><h3>Cómo se calcula el semáforo</h3>
+   <table><tr><th>Dimensión</th><th>Regla</th><th>Peso</th></tr>
+   <tr><td>Recencia</td><td>Meses desde el último evento (≤2: 1 · ≤4: 0,66 · ≤7: 0,33 · más o nunca: 0)</td><td>35 %</td></tr>
+   <tr><td>Frecuencia</td><td>Eventos distintos en los últimos 12 meses (≥5: 1 · 3–4: 0,66 · 1–2: 0,33 · 0: 0)</td><td>30 %</td></tr>
+   <tr><td>Diversidad</td><td>Líneas usadas: Actualidad, Talleres, Cumbres, Círculos (≥3: 1 · 2: 0,66 · 1: 0,33)</td><td>20 %</td></tr>
+   <tr><td>Comunidades</td><td>Vinculado a al menos una comunidad</td><td>15 %</td></tr></table>
+   <p class="note">Puntaje 0–100: Saludable ≥60 · Atención preventiva 40–59 · Riesgo 20–39 · Crítico &lt;20. La alerta combina el semáforo (participación) con el vencimiento cercano. La satisfacción se muestra pero no pondera: casi todas las respuestas son 4 o 5 y distinguen poco el riesgo; los detractores se tratan como segmento aparte. Pesos y umbrales editables en la pestaña Config; deben validarse con renovaciones reales.</p></div>
+  <div class="card"><h3>Validación del semáforo</h3><p class="q">Las mismas reglas aplicadas a empresas que ya cancelaron. Si el semáforo funciona, las canceladas deben salir peor.</p><div id="valT"></div>
+   <p class="note">Datos simulados: esta tabla muestra cómo se haría la validación, no demuestra que el semáforo prediga retiros. Además, las canceladas dejan de recibir invitaciones y tienen menos oportunidad de participar.</p></div>
+  <div class="card"><h3>Diccionario de datos del modelo</h3><table>
+   <tr><th>Campo</th><th>Significado</th></tr>
+   <tr><td>ID_EMPRESA</td><td>Código de empresa (NIT seudonimizado). Llave que une afiliación, asistencia y encuestas.</td></tr>
+   <tr><td>ID_PERSONA</td><td>Código de persona (cédula seudonimizada con SHA-256 y frase secreta).</td></tr>
+   <tr><td>Estado / Estado_membresia</td><td>Activo o Inactivo / Activo o Cancelado, según el CRM.</td></tr>
+   <tr><td>Categoria → Nivel</td><td>Estándar → Esencial · Premium → Avanzado · Elite → Estratégico.</td></tr>
+   <tr><td>Fecha_expiracion / Dias_para_vencer</td><td>Vencimiento de la afiliación y días desde la fecha de corte.</td></tr>
+   <tr><td>Eventos_12m · Personas_12m · Lineas_usadas</td><td>Eventos distintos, personas distintas y líneas de la oferta usadas en 12 meses.</td></tr>
+   <tr><td>Score_salud · Semaforo · Prioridad_alerta</td><td>Puntaje 0–100, categoría y prioridad de la alerta de no renovación.</td></tr>
+   <tr><td>Satisfaccion · NPS_0a10 · NPS_RED</td><td>Calificación 1–5, recomendación del espacio y de la Red (0–10).</td></tr>
+   <tr><td>N_EVENTO · Linea · Sublinea</td><td>Evento y su clasificación en la oferta.</td></tr></table>
+</div>
+  <div class="card"><h3>Recomendaciones de captura</h3><ol style="font-size:12px;line-height:1.6;margin:0;padding-left:18px">
+   <li>Registrar toda asistencia y encuesta con los formularios nuevos: NIT y cédula obligatorios, evento de una lista cerrada.</li>
+   <li>Registrar en el CRM la fecha de cancelación y el motivo del retiro, para medir churn y tasa de retiro.</li>
+   <li>Registrar la fecha de renovación en cada empresa (no solo en el informe de 2 meses).</li>
+   <li>Crear el evento en la pestaña Eventos antes de abrir el formulario y clasificarlo en su línea.</li>
+   <li>Activar la encuesta de 90 días con la pregunta de NPS de la Red y el NIT.</li>
+   <li>Completar tamaño, sector y ciudad en el CRM.</li>
+   <li>Registrar el uso de beneficios digitales (contenidos, comunidades, descuentos) con el NIT.</li></ol></div>
+  <div class="card" style="grid-column:1/-1"><h3>Fuentes, reglas y límites</h3><ul style="font-size:13px;line-height:1.6;margin:0;padding-left:18px">
+   <li><b>Afiliación:</b> exportación simulada del CRM en la pestaña Empresas de la base maestra, deduplicada por ID_EMPRESA.</li>
+   <li><b>Participación:</b> eventos de 2025 y 2026 (persona × evento) más el formulario de asistencia, unidos por ID_EMPRESA.</li>
+   <li><b>Satisfacción:</b> encuestas presenciales y virtuales hasta agosto de 2026, y el formulario nuevo desde septiembre. Las encuestas históricas no indican el evento: la satisfacción por evento y línea se mide desde el formulario nuevo.</li>
+   <li><b>Movimiento de la base:</b> altas según la fecha de afiliación; renovaciones y nuevas afiliaciones de los informes del CRM de los últimos 2 meses. <b>No medible hoy:</b> retiros y churn histórico (el CRM no guarda fecha de cancelación), uso de beneficios digitales.</li>
+   <li><b>Actualización:</b> automática con cada respuesta de formulario y todos los días a las 6 a. m. (Google Apps Script).</li>
+   <li><b>Privacidad:</b> NIT y cédula se seudonimizan antes de calcular; el tablero no muestra personas, solo empresas por ID (Ley 1581 de 2012).</li></ul></div>
+ </div>
+</section>
+</main>
+<footer>Organización y datos ficticios · Google Forms → Google Sheets → Google Apps Script → este tablero. Se actualiza solo con cada respuesta.</footer>
+<script>
+const D=__DATA__;
+const C={'Saludable':'var(--ok)','Atención preventiva':'var(--pre)','Riesgo':'var(--rie)','Crítico':'var(--cri)'};
+const SEM=['Saludable','Atención preventiva','Riesgo','Crítico'], NIV=['Esencial','Avanzado','Estratégico','Oferta propia / sin dato'];
+const $=s=>document.querySelector(s), fmt=n=>(n??0).toLocaleString('es-CO'), dec=x=>x==null?'—':String(x).replace('.',','), pct=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+' %':'—';
+const uniq=a=>[...new Set(a)].sort((x,y)=>String(x).localeCompare(String(y),'es'));
+const ALL=D.empresas, M=D.meta||{}, EV={}; D.eventos.forEach(v=>EV[v.n]=v);
+const DIA=864e5, dt=s=>s?new Date(s+'T00:00:00Z'):null, REF=dt(M.ref), CORTE=dt(M.corte);
+const HOY=dt(String(M.generado||'').slice(0,10))||REF, FIN=Math.max(+REF,+CORTE,isNaN(+HOY)?0:+HOY)+DIA;
+const PER={'12m':['Últimos 12 meses',FIN-366*DIA,FIN],'tri':['Último trimestre',FIN-92*DIA,FIN],'a2026':['Año 2026',Date.UTC(2025,11,31),Date.UTC(2026,11,31)],'a2025':['Año 2025',Date.UTC(2024,11,31),Date.UTC(2025,11,31)],'todo':['Todo el histórico',0,Date.UTC(2100,0,1)]};
+const inP=(f,p)=>{if(!f)return false;const t=+dt(f),r=PER[p||G.per];return t>r[1]&&t<=r[2];};
+$('#sub').textContent=`Actualizado ${M.generado} · Corte ${M.corte} · ${M.nuevas_asistencias+M.nuevas_encuestas} registros nuevos por formulario`;
+const tabs=[['t-dir','Dirección'],['t-com','Mi cartera'],['t-exp','Eventos y experiencia'],['t-voz','Voz del afiliado'],['t-seg','Segmentos'],['t-fic','Ficha del afiliado'],['t-met','Metodología']];
+$('#nav').innerHTML=tabs.map(([id,l],i)=>`<button data-t="${id}" class="${i?'':'on'}${id=='t-com'?' hot':''}">${l}${id=='t-com'?'<span class="bd" id="navBd"></span>':''}</button>`).join('');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(id){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==id));}
+$('#t-dir').classList.add('on');
+function bars(el,rows,max,fmtv,color){max=max||Math.max(...rows.map(r=>r[1]),1);
+ el.innerHTML=rows.length?rows.map(r=>`<div class="bar"><div class="lb" title="${r[0]}">${r[0]}</div><div class="tr"><div class="fi" style="width:${Math.min(100,r[1]/max*100)}%;background:${r[3]||color||'var(--acc)'}"></div></div><div class="nu">${fmtv?fmtv(r):fmt(r[1])}</div></div>`).join(''):'<p class="note">Sin datos para los filtros seleccionados.</p>';}
+function pill(s){return `<span class="pill" style="background:${C[s]||'var(--na)'}">${s}</span>`}
+function tabla(cols,rows){return '<table><tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>`<td>${x??'—'}</td>`).join('')+'</tr>').join('')+'</table>';}
+function npsd(v){v=v.filter(x=>x!=null);if(!v.length)return {n:0,nps:null,pro:0,pas:0,det:0};const pro=v.filter(x=>x>=9).length,det=v.filter(x=>x<=6).length;return {n:v.length,pro,det,pas:v.length-pro-det,nps:Math.round(100*pro/v.length-100*det/v.length)};}
+const media=v=>{v=v.filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100:null;};
+function csv(nombre,cols,rows){const t='﻿'+[cols.join(';')].concat(rows.map(r=>r.map(x=>x==null?'':String(x).replace(/;/g,',')).join(';'))).join('\r\n');
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=nombre+'.csv';document.body.appendChild(a);a.click();a.remove();}catch(e){}
+ return t;}
+// ---------- Barra de filtros global ----------
+const G={per:'12m',kam:'',nivel:'',tipo:'',sector:'',ciudad:'',tam:''};
+const DIMS=[['kam','Todas las ejecutivas'],['nivel','Todos los niveles'],['tipo','Todos los tipos'],['sector','Todos los sectores'],['ciudad','Todas las ciudades'],['tam','Todos los tamaños']];
+$('#gf').innerHTML='<button class="btn ftog" id="g-tog">Filtros ▾</button><b class="fl">Filtros:</b> <select id="g-per">'+Object.entries(PER).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</select>'+
+ DIMS.map(([k,l])=>`<select id="g-${k}"><option value="">${l}</option>`+uniq(ALL.map(e=>e[k])).map(v=>`<option>${v}</option>`).join('')+'</select>').join('')+' <button class="btn" id="g-x">Limpiar</button> <span id="g-n"></span>';
+Object.keys(G).forEach(k=>$('#g-'+k).onchange=()=>{G[k]=$('#g-'+k).value;renderAll();});
+$('#g-tog').onclick=()=>$('#gf').classList.toggle('open');
+$('#g-x').onclick=()=>{Object.keys(G).forEach(k=>{G[k]=k=='per'?'12m':'';$('#g-'+k).value=G[k];});renderAll();};
+const F=()=>ALL.filter(e=>DIMS.every(([k])=>!G[k]||e[k]==G[k]));
+const filtrando=()=>DIMS.some(([k])=>G[k]);
+const evP=e=>e.eventos.filter(n=>EV[n]&&inP(EV[n].fecha));
+function respP(E){const ids=new Set(E.map(e=>e.id));return D.resp.filter(r=>inP(r.f)&&(!filtrando()||ids.has(r.e)));}
+// ---------- Dirección ----------
+function dir(E){const N=E.length,P=PER[G.per][0].toLowerCase();
+ const con=E.filter(e=>evP(e).length>0).length, v=d=>E.filter(e=>e.dias!=null&&e.dias>=0&&e.dias<=d).length, R=respP(E), n1=npsd(R.map(r=>r.p)), n2=npsd(R.map(r=>r.a));
+ const kp=[[fmt(N),'Afiliados activos',`${E.filter(e=>e.nivel=='Avanzado').length} Avanzado · ${E.filter(e=>e.nivel=='Estratégico').length} Estratégico`],
+  [fmt(E.filter(e=>e.prio=='Alta').length),'Prioridad Alta ›','Pueden no renovar · ver Mi cartera','go'],
+  [`<div class="vt"><div><b>${v(30)}</b><small>30 días</small></div><div><b>${v(60)}</b><small>60 días</small></div><div><b>${v(90)}</b><small>90 días</small></div></div>`,'Vencen pronto','acumulado desde el corte'],
+  [fmt(N-con),'Pagan y no participan',P],
+  [pct(con,N),'Usaron un servicio',P],
+  [n1.nps??'—','NPS de eventos',`${n1.n} respuestas`],
+  [n2.n?n2.nps:'—','NPS de la Red',n2.n?`${n2.n} respuestas`:'Aún sin respuestas'],
+  [fmt(D.prosp.filter(p=>p.est=='No está en la base').length),'Empresas prospecto','Asisten sin estar afiliadas']];
+ $('#kpis').innerHTML=kp.map(k=>`<div class="card kpi ${k[3]||''}"><div class="v">${k[0]}</div><div class="l">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+ const go=$('#kpis .go');if(go)go.onclick=()=>{BK='alta';show('t-com');com(F());window.scrollTo(0,0);};
+ const sc=SEM.map(s=>[s,E.filter(e=>e.sem==s).length]);
+ $('#semStack').innerHTML='<div class="stack">'+sc.map(([s,n])=>`<div style="width:${N?n/N*100:0}%;background:${C[s]}">${n||''}</div>`).join('')+'</div>';
+ $('#semLeg').innerHTML=sc.map(([s,n])=>`<span><i style="background:${C[s]}"></i>${s} ${pct(n,N)}</span>`).join('');
+ $('#semCat').innerHTML=tabla(['Nivel','Afiliados'].concat(SEM),NIV.map(n=>{const g=E.filter(e=>e.nivel==n);return [n,g.length].concat(SEM.map(s=>pct(g.filter(e=>e.sem==s).length,g.length)));}).filter(r=>r[1]));
+ document.querySelectorAll('#semCat tr').forEach((tr,i)=>{if(i)[...tr.children].slice(2).forEach((td,j)=>td.classList.add('h'+(j+1)));});
+ const c0=M.corte.slice(0,7),lim=new Date(CORTE);lim.setUTCMonth(lim.getUTCMonth()+7);const c1=lim.toISOString().slice(0,7),mes={};
+ E.forEach(e=>{if(!e.expira)return;const m=e.expira.slice(0,7);if(m<c0||m>c1)return;(mes[m]=mes[m]||{t:0,r:0});mes[m].t++;if(e.sem=='Riesgo'||e.sem=='Crítico')mes[m].r++;});
+ bars($('#venc'),Object.keys(mes).sort().map(m=>[m,mes[m].t,mes[m].r]),0,r=>`${r[1]} (${r[2]} R/C)`);
+ 
+ $('#linQ').textContent=`% de afiliados que usó cada línea · ${P}`;
+ const lin={};E.forEach(e=>new Set(evP(e).map(n=>EV[n].linea)).forEach(l=>{if(l)lin[l]=(lin[l]||0)+1;}));
+ bars($('#lineas'),Object.entries(lin).sort((a,b)=>b[1]-a[1]),N,r=>`${r[1]} · ${pct(r[1],N)}`);
+ $('#satQ').textContent=`Calificación de los asistentes · ${P}`;
+ const fm=uniq(R.map(r=>r.t)).map(t=>{const g=R.filter(r=>r.t==t);return `<div><b>${dec(media(g.map(r=>r.s)))}</b>${t}<br><span class="note">n=${g.length} · ${pct(g.filter(r=>r.s>=4).length,g.filter(r=>r.s!=null).length)} en 4–5</span></div>`;}).join('');
+ $('#sat').innerHTML=`<div class="cols"><div><b>${n1.nps??'—'}</b>NPS de eventos<br><span class="note">n=${n1.n} · ${n1.pro} promotores · ${n1.pas} pasivos · ${n1.det} detractores</span></div>${fm}</div><p class="note">Satisfacción de 1 a 5 por tipo de encuesta.</p>`;
+ // Movimiento de la base
+ const al={};E.forEach(e=>{if(e.alta){const m=e.alta.slice(0,7);al[m]=(al[m]||0)+1;}});
+ const mk=[];for(let i=11;i>=0;i--){const d=new Date(CORTE);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-i);mk.push(d.toISOString().slice(0,7));}
+ bars($('#mov'),mk.map(m=>[m,al[m]||0]),0,r=>`${r[1]} altas`);
+ const mv=D.mov||[];$('#mov').insertAdjacentHTML('beforeend',(mv.length?'<p class="note" style="margin-top:10px"><b>Informes del CRM (últimos 2 meses):</b> '+mv.map(x=>`${x.tipo} ${x.mes}: ${x.n}`).join(' · ')+'</p>':'')+
+  `<p class="note">Altas: afiliados activos según su fecha de afiliación (${E.filter(e=>!e.alta).length} sin fecha). Retiros: no medibles hasta que el CRM registre la fecha de cancelación (ver Recomendaciones de captura).</p>`);
+ distrib(E);
+ const pe=E.filter(e=>e.ev>0),gp=[['1 persona',pe.filter(e=>e.pers==1).length],['2–3 personas',pe.filter(e=>e.pers>=2&&e.pers<=3).length],['4 o más',pe.filter(e=>e.pers>=4).length]];
+ bars($('#pEmp'),gp,pe.length,r=>`${r[1]} · ${pct(r[1],pe.length)}`);
+ $('#pEmp').insertAdjacentHTML('afterbegin','<p class="note" style="margin-top:0"><b>Empresas que participan, según cuántas personas distintas asisten</b></p>');
+ $('#pEmp').insertAdjacentHTML('beforeend',`<p class="note">Promedio: ${dec(pe.length?Math.round(pe.reduce((a,e)=>a+e.pers,0)/pe.length*10)/10:null)} personas por empresa participante.</p>`);
+ const ca=Object.entries(D.cargos||{}).sort((a,b)=>b[1]-a[1]),tc=ca.reduce((a,b)=>a+b[1],0);
+ bars($('#pCar'),ca,tc,r=>`${fmt(r[1])} · ${pct(r[1],tc)}`);
+ $('#pCar').insertAdjacentHTML('afterbegin','<p class="note" style="margin-top:0"><b>Personas distintas por nivel de cargo</b> (todas las empresas activas)</p>');}
+function distrib(E){const k=$('#dDim').value,g={};E.forEach(e=>g[e[k]]=(g[e[k]]||0)+1);const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+ bars($('#dist'),r.slice(0,12),E.length,x=>`${x[1]} · ${pct(x[1],E.length)}`);if(r.length>12)$('#dist').insertAdjacentHTML('beforeend',`<p class="note">Y ${r.length-12} categorías más.</p>`);}
+$('#dDim').onchange=()=>distrib(F());
+// ---------- Gestión comercial ----------
+$('#fSem').innerHTML='<option value="">Todo el semáforo</option>'+SEM.map(s=>`<option>${s}</option>`).join('');
+$('#fPri').innerHTML='<option value="">Toda prioridad</option>'+['Alta','Media','Baja'].map(s=>`<option>${s}</option>`).join('');
+const cols=[['id','ID_EMPRESA'],['kam','Ejecutiva'],['nivel','Nivel'],['expira','Vence'],['dias','Días'],['evp','Eventos (periodo)'],['ult','Último evento'],['lin','Líneas'],['com','Comunidad'],['sat','Satisfacción'],['score','Puntaje'],['sem','Semáforo'],['prio','Prioridad']];
+let sortK='prio',sortD=1,LISTA=[];const po={'Alta':0,'Media':1,'Baja':2,'—':3};
+$('#tbl thead').innerHTML='<tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr>';
+document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{sortD=sortK==th.dataset.k?-sortD:1;sortK=th.dataset.k;com(F());});
+['#fSem','#fPri','#fVen'].forEach(s=>$(s).onchange=()=>com(F()));$('#fTxt').oninput=()=>com(F());
+$('#bCom').onclick=()=>csv('lista_comercial',cols.map(c=>c[1]),LISTA.map(e=>cols.map(([k])=>k=='com'?(e.com?'Sí':'No'):e[k])));
+let BK='alta';
+const BKS={alta:['Prioridad Alta',e=>e.prio=='Alta'],d30:['≤30 días',e=>e.prio=='Alta'&&e.dias<=30],d60:['31–60 días',e=>e.prio=='Alta'&&e.dias>30&&e.dias<=60],d90:['61–90 días',e=>e.prio=='Alta'&&e.dias>60],media:['Prioridad Media',e=>e.prio=='Media']};
+$('#cKam').innerHTML='<option value="">Todas las ejecutivas</option>'+uniq(ALL.map(e=>e.kam)).map(k=>`<option>${k}</option>`).join('');
+$('#cKam').onchange=()=>{G.kam=$('#cKam').value;$('#g-kam').value=G.kam;renderAll();};
+function com(E){$('#cKam').value=G.kam;const vd=$('#fVen').value,vv=(g,a,b)=>g.filter(e=>e.dias!=null&&e.dias>=a&&e.dias<=b).length;
+ const t=[['d30',vv(E,0,30),'Vencen en ≤30 días','r'],['d60',vv(E,31,60),'Vencen en 31–60 días','o'],['d90',vv(E,61,90),'Vencen en 61–90 días','y'],['alta',E.filter(e=>e.prio=='Alta').length,'Prioridad Alta (riesgo de no renovar)','r'],['sin',E.filter(e=>!evP(e).length).length,'Sin participación en el periodo','']];
+ $('#comK').innerHTML=t.map(k=>`<div class="card kpi tile ${k[3]}" data-b="${k[0]}"><div class="v">${fmt(k[1])}</div><div class="l">${k[2]}</div></div>`).join('');
+ document.querySelectorAll('#comK .tile').forEach(x=>x.onclick=()=>{if(x.dataset.b=='sin'){$('#fVen').value='all';document.querySelector('details.card').open=true;}else BK=x.dataset.b;com(F());});
+ $('#bk').innerHTML=Object.entries(BKS).map(([k,v])=>`<button data-k="${k}" class="${k==BK?'on':''}">${v[0]} (${E.filter(v[1]).length})</button>`).join('');
+ document.querySelectorAll('#bk button').forEach(b=>b.onclick=()=>{BK=b.dataset.k;com(F());});
+ const al=E.filter(BKS[BK][1]).sort((a,b)=>a.dias-b.dias||a.score-b.score);
+ $('#alerts').innerHTML=al.length?al.map(e=>`<div class="al" data-id="${e.id}" style="border-left-color:${C[e.sem]||'var(--cri)'}"><div class="h"><b>${e.id}</b>${pill(e.sem)}</div><div class="h"><span>${e.kam} · ${e.nivel}</span><span class="d">${e.dias} días</span></div><div class="m">${(e.mot||[]).map(m=>`<span>${m}</span>`).join('')}</div><div class="a"><b>Acción:</b> ${e.acc||'—'}</div></div>`).join(''):'<p class="note">No hay alertas en este grupo. 🎉</p>'.replace(' 🎉','');
+ document.querySelectorAll('#alerts .al').forEach(x=>x.onclick=()=>{$('#fEmp').value=x.dataset.id;ficha();show('t-fic');window.scrollTo(0,0);});
+ let r=E.map(e=>Object.assign({},e,{evp:evP(e).length})).filter(e=>(!$('#fSem').value||e.sem==$('#fSem').value)&&(!$('#fPri').value||e.prio==$('#fPri').value)&&(vd=='all'||(e.dias!=null&&e.dias>=0&&e.dias<=+vd))&&e.id.toLowerCase().includes($('#fTxt').value.toLowerCase()));
+ r.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(sortK=='prio'){x=po[x];y=po[y];if(x==y){x=a.dias;y=b.dias}}if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*sortD;});LISTA=r;
+ $('#tbl tbody').innerHTML=r.map(e=>`<tr data-id="${e.id}" style="cursor:pointer">`+cols.map(([k])=>`<td>${k=='sem'?pill(e[k]):k=='com'?(e[k]?'Sí':'No'):k=='sat'?dec(e[k]):e[k]===null||e[k]===''?'—':e[k]}</td>`).join('')+'</tr>').join('');
+ document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.onclick=()=>{$('#fEmp').value=tr.dataset.id;ficha();show('t-fic');});
+ const ks=uniq(E.map(e=>e.kam));
+ $('#kamT').innerHTML=tabla(['Ejecutiva','Afiliados','≤30 d','31–60 d','61–90 d','Prioridad Alta','% con participación','Satisfacción','Riesgo + Crítico'],
+  ks.map(k=>{const g=E.filter(e=>e.kam==k),sp=g.filter(e=>!evP(e).length).length,a=g.filter(e=>e.prio=='Alta').length;return [k,g.length,vv(g,0,30),vv(g,31,60),vv(g,61,90),a?`<b style="color:var(--cri)">${a}</b>`:0,pct(g.length-sp,g.length),dec(media(g.map(e=>e.sat))),g.filter(e=>e.sem=='Riesgo'||e.sem=='Crítico').length];}));}
+// ---------- Eventos y experiencia ----------
+function pinta(sel,col,min){document.querySelectorAll(sel+' tr').forEach((tr,i)=>{const td=tr.children[col];if(i&&td&&parseFloat(td.textContent.replace(',','.'))>=min)td.classList.add('ok');});}
+function exp(E){const R=respP(E),ids=new Set(E.map(e=>e.id)),ev=D.eventos.filter(e=>inP(e.fecha)&&e.asis>0);
+ const rs=n=>D.resp.filter(r=>r.n==n);
+ $('#evBars').innerHTML=ev.length?'<div class="tw" style="max-height:420px"><table><tr><th>#</th><th>Fecha</th><th>Evento</th><th>Línea</th><th>Asistentes</th><th>Empresas afiliadas</th><th>Afiliadas del filtro</th><th>Satisfacción</th><th>NPS (n)</th></tr>'+
+  ev.map(e=>{const g=rs(e.n),np=npsd(g.map(r=>r.p));return `<tr><td>${e.n}</td><td>${e.fecha}</td><td>${e.nombre||'—'}</td><td>${e.linea} · ${e.sub}</td><td>${e.asis}</td><td>${e.afil}</td><td>${E.filter(x=>x.eventos.includes(e.n)).length}</td><td>${dec(media(g.map(r=>r.s)))}</td><td>${np.n?np.nps+' ('+np.n+')':'—'}</td></tr>`;}).join('')+'</table></div><p class="note">Satisfacción y NPS por evento: disponibles desde el formulario nuevo (las encuestas históricas no registran el evento).</p>':'<p class="note">No hay eventos en el periodo seleccionado.</p>';
+ const ls=uniq(D.eventos.map(e=>e.linea).filter(Boolean));
+ $('#linSeg').innerHTML=tabla(['Línea'].concat(NIV.slice(0,3)).concat(['Total']),ls.map(l=>[l].concat(NIV.slice(0,3).map(n=>{const g=E.filter(e=>e.nivel==n);return pct(g.filter(e=>evP(e).some(x=>EV[x].linea==l)).length,g.length);})).concat([pct(E.filter(e=>evP(e).some(x=>EV[x].linea==l)).length,E.length)])));
+ const q=f=>f?f.slice(0,4)+'-T'+(Math.floor((+f.slice(5,7)-1)/3)+1):'Sin fecha',gq={};
+ R.forEach(r=>{const k=r.t+'|'+q(r.f);(gq[k]=gq[k]||[]).push(r);});
+ $('#satT').innerHTML=Object.keys(gq).length?tabla(['Formato / encuesta','Trimestre','Respuestas','Satisfacción','% en 4–5','NPS'],Object.keys(gq).sort().map(k=>{const g=gq[k],np=npsd(g.map(r=>r.p)),s=g.filter(r=>r.s!=null);return [k.split('|')[0],k.split('|')[1],g.length,dec(media(g.map(r=>r.s))),pct(s.filter(r=>r.s>=4).length,s.length),np.n?np.nps:'—'];})):'<p class="note">Sin respuestas en el periodo. Pruebe "Todo el histórico".</p>';
+ const gl={};R.filter(r=>r.n!=null&&EV[r.n]).forEach(r=>{(gl[EV[r.n].linea]=gl[EV[r.n].linea]||[]).push(r);});
+ $('#satL').innerHTML=Object.keys(gl).length?tabla(['Línea','Respuestas','Satisfacción','NPS del espacio','NPS de la Red'],Object.keys(gl).sort().map(l=>{const g=gl[l],a=npsd(g.map(r=>r.p)),b=npsd(g.map(r=>r.a));return [l,g.length,dec(media(g.map(r=>r.s))),a.n?a.nps:'—',b.n?b.nps:'—'];})):'<p class="note">Aún no hay respuestas del formulario nuevo en el periodo. Se llenará automáticamente con cada encuesta.</p>';
+ pinta('#satT',3,4.7);pinta('#satL',2,4.7);
+ $('#aw').innerHTML=`<div class="cols"><div><b>${D.conciencia.no_afil_decl}</b>dijeron "no soy afiliado"</div><div><b>${D.conciencia.no_afil_en_activa}</b>de ellos trabajan en una empresa afiliada activa</div></div><p class="note">La afiliación es de la empresa, pero sus colaboradores no lo saben. Oportunidad: comunicar los beneficios a toda la empresa afiliada, no solo al titular.</p>`;}
+// ---------- Voz del afiliado ----------
+function voz(){const t=(D.voz&&D.voz.temas)||[],tot=t.reduce((a,b)=>a+b[1],0);
+ bars($('#temas'),t.map(x=>[x[0]=='Otros'?'Otros / sin clasificar':x[0],x[1]]),0,r=>`${r[1]} · ${pct(r[1],tot)}`);
+ $('#temas').insertAdjacentHTML('beforeend','<p class="note">Fuente: encuestas presenciales, virtuales y post-evento. Las respuestas abiertas se clasifican por palabras clave; una respuesta puede tocar varios temas.</p>');
+ const tx=((D.voz&&D.voz.textos)||[]).filter(x=>!$('#vTipo').value||x.tipo==$('#vTipo').value);
+ $('#textos').innerHTML=tx.length?tx.map(x=>`<div class="txt">${x.x.replace(/</g,'&lt;')}<small>${x.tipo} · ${x.fuente}${x.f?' · '+x.f:''}</small></div>`).join(''):'<p class="note">Sin comentarios.</p>';}
+$('#vTipo').onchange=voz;
+// ---------- Segmentos ----------
+let LIN='';
+function segs(E){const ids=new Set(E.map(e=>e.id)),R12=D.resp.filter(r=>inP(r.f,'12m')&&r.e&&(!filtrando()||ids.has(r.e)));
+ const lns=uniq(D.eventos.map(e=>e.linea).filter(Boolean));LIN=LIN||lns[0];
+ const base=['ID_EMPRESA','Ejecutiva','Nivel','Vence','Semáforo'],fb=e=>[e.id,e.kam,e.nivel,e.expira,e.sem];
+ const S=[
+  ['Afiliados que no participan','Activos sin ninguna asistencia en el último trimestre','Recordarles qué incluye su nivel y proponer la próxima experiencia',base.concat(['Último evento']),E.filter(e=>!e.eventos.some(n=>EV[n]&&inP(EV[n].fecha,'tri'))).map(e=>fb(e).concat([e.ult]))],
+  ['Vencimientos próximos','Vencen en los próximos 90 días, ordenados por riesgo','Campaña de renovación con el valor recibido en el año',base.concat(['Días','Puntaje','Eventos 12m','Prioridad']),E.filter(e=>e.v90).sort((a,b)=>a.score-b.score).map(e=>fb(e).concat([e.dias,e.score,e.ev,e.prio]))],
+  ['Detractores recientes','NPS 0–6 o satisfacción 1–3 en los últimos 12 meses','Seguimiento personal de la ejecutiva antes de cualquier envío masivo',['ID_RESPUESTA','ID_EMPRESA','Fecha','Encuesta','Satisfacción','NPS','Empresa activa'],R12.filter(r=>(r.p!=null&&r.p<=6)||(r.s!=null&&r.s<=3)).map(r=>[r.id,r.e,r.f,r.t,r.s,r.p,r.act?'Sí':'No'])],
+  ['Promotores','NPS de 9 o 10 (evento o Red) en los últimos 12 meses','Invitarlos a testimonio, columna, podcast o referidos',['ID_RESPUESTA','ID_EMPRESA','Fecha','Encuesta','NPS','NPS Red','Empresa activa'],R12.filter(r=>(r.p!=null&&r.p>=9)||(r.a!=null&&r.a>=9)).map(r=>[r.id,r.e,r.f,r.t,r.p,r.a,r.act?'Sí':'No'])],
+  ['Asistentes no afiliados','Empresas que participan sin afiliación activa (prospectos y recuperación)','Comunicación de afiliación desde canales propios',['ID_EMPRESA','Situación','Personas','Eventos','Último evento'],D.prosp.map(p=>[p.id,p.est,p.pers,p.ev,p.ult])],
+  ['Afiliados de un solo contacto','Asisten (2 o más eventos en 12 meses) pero siempre la misma persona','Abrir la relación a más personas del área y otros niveles de cargo',base.concat(['Eventos 12m','Personas']),E.filter(e=>e.ev>=2&&e.pers==1).map(e=>fb(e).concat([e.ev,e.pers]))],
+  ['Interés por línea','Empresas que usaron la línea elegida en los últimos 12 meses','Convocar cada experiencia a quienes ya mostraron interés',base.concat(['Línea','Eventos de la línea']),E.map(e=>[e,e.eventos.filter(n=>EV[n]&&EV[n].linea==LIN&&inP(EV[n].fecha,'12m')).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([e,n])=>fb(e).concat([LIN,n]))],
+  ['Nuevos afiliados','Afiliados con menos de 90 días desde la fecha de afiliación','Secuencia de bienvenida y encuesta de 90 días',base.concat(['Fecha de afiliación']),E.filter(e=>e.alta&&(CORTE-dt(e.alta))/DIA<=90&&(CORTE-dt(e.alta))>=0).map(e=>fb(e).concat([e.alta]))]];
+ window.SEGS=S;
+ $('#segs').innerHTML=S.map((s,i)=>`<div class="card seg"><h3 style="margin:0">${s[0]}</h3><div class="v">${fmt(s[4].length)}</div><div class="note" style="margin:0">${s[1]}</div><div style="font-size:12px"><b>Uso:</b> ${s[2]}</div>${i==6?'<select id="sLin">'+lns.map(l=>`<option ${l==LIN?'selected':''}>${l}</option>`).join('')+'</select>':''}<div><button class="btn p" data-i="${i}" data-a="d">Descargar CSV</button> <button class="btn" data-i="${i}" data-a="v">Ver lista</button></div><textarea id="ta${i}" readonly></textarea></div>`).join('');
+ document.querySelectorAll('#segs button').forEach(b=>b.onclick=()=>{const s=window.SEGS[+b.dataset.i],ta=$('#ta'+b.dataset.i);
+  if(b.dataset.a=='d')csv('segmento_'+s[0].toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g,'_'),s[3],s[4]);
+  else{ta.style.display=ta.style.display=='block'?'none':'block';ta.value=[s[3].join(';')].concat(s[4].map(r=>r.join(';'))).join('\n');ta.select();}});
+ const sl=$('#sLin');if(sl)sl.onchange=()=>{LIN=sl.value;segs(F());};}
+// ---------- Ficha ----------
+const ids=ALL.map(e=>e.id).sort();$('#fEmp').innerHTML=ids.map(i=>`<option>${i}</option>`).join('');$('#fEmp').onchange=ficha;
+function ficha(){const e=ALL.find(x=>x.id==$('#fEmp').value);if(!e)return;const rr=D.resp.filter(r=>r.e==e.id),np=npsd(rr.map(r=>r.p));
+ $('#ficha').innerHTML=(e.prio=='Alta'||e.prio=='Media'?`<div class="banner"><b>Alerta de no renovación · Prioridad ${e.prio}.</b> Vence en ${e.dias} días (${e.expira}). Motivo: ${(e.mot||[]).join(' · ')}.<br><b>Acción sugerida:</b> ${e.acc}</div>`:'')+`<div class="grid c2"><div class="card"><h3>${e.id} ${pill(e.sem)}</h3><p class="q">${e.tipo} · ${e.cat} (nivel: ${e.nivel}) · ${e.sector} · ${e.ciudad} · Tamaño: ${e.tam}</p>
+ <div class="cols"><div><b>${e.score}</b>Puntaje de salud</div><div><b>${e.expira||'—'}</b>Vence${e.dias!=null?` (${e.dias} días)`:''}</div><div><b>${e.prio}</b>Prioridad de alerta</div><div><b>${e.kam}</b>Ejecutiva de cuenta</div><div><b>${e.alta||'—'}</b>Afiliada desde</div></div></div>
+ <div class="card"><h3>Participación y experiencia</h3><div class="cols"><div><b>${e.ev}</b>Eventos (12 meses)</div><div><b>${e.pers}</b>Personas distintas</div><div><b>${e.lin}</b>Líneas de la oferta</div><div><b>${e.ult||'—'}</b>Último evento</div><div><b>${e.com?'Sí':'No'}</b>Comunidad</div><div><b>${dec(e.sat)}</b>Satisfacción (${e.resp} resp.)</div><div><b>${np.n?np.nps:'—'}</b>NPS (${np.n} resp.)</div></div>
+ <p class="note">Titular de la afiliación: ${e.cargo}. Satisfacción solo si la empresa tiene 3 o más respuestas.</p></div>
+ <div class="card" style="grid-column:1/-1"><h3>Eventos a los que asistió</h3><div class="evlist">${D.eventos.map(v=>`<span class="${e.eventos.includes(v.n)?'y':''}" title="${v.fecha} · ${v.nombre}">${v.n}</span>`).join('')}</div><p class="note">Azul: asistió. Pasa el cursor para ver el nombre del evento.</p></div></div>`;}
+ficha();
+$('#valT').innerHTML=tabla(['Grupo','Empresas','Puntaje prom.'].concat(SEM),D.validacion.map(v=>[v.Grupo,v.Empresas,dec(v.Score_promedio)].concat(SEM.map(s=>dec(v[s])+' %'))));
+document.querySelectorAll('#valT tr').forEach((tr,i)=>{if(i)[...tr.children].slice(3).forEach((td,j)=>td.classList.add('h'+(j+1)));});
+function renderAll(){const E=F();$('#navBd').textContent=E.filter(e=>e.prio=='Alta').length;$('#g-n').textContent=`${fmt(E.length)} afiliados activos en el filtro`;dir(E);com(E);exp(E);segs(E);}
+voz();renderAll();
+</script></body></html>
