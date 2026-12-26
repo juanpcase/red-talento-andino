@@ -4,7 +4,9 @@ Sistema que une la afiliación, la asistencia a eventos y las encuestas de una a
 
 > **Organización y datos ficticios.** El proyecto nació de un reto real de una asociación gremial. En esta versión, el nombre, las empresas, las personas, los eventos y las cifras son inventados.
 
-![Vista de Dirección](docs/capturas/direccion.png)
+**[Abrir el tablero en vivo](https://juanpcase.github.io/red-talento-andino/)**
+
+[![Vista de Dirección](docs/capturas/direccion.png)](https://juanpcase.github.io/red-talento-andino/)
 
 ## El problema
 
@@ -38,7 +40,7 @@ flowchart LR
 
 ## Cómo ejecutarlo
 
-Para ver el tablero, descarga el repositorio y abre `docs/index.html`. Para reconstruirlo (Python 3.10+ y Node 18+):
+El tablero se puede ver [en línea](https://juanpcase.github.io/red-talento-andino/) o abriendo `docs/index.html`. Para reconstruirlo (Python 3.10+ y Node 18+):
 
 ```bash
 pip install -r requirements.txt
