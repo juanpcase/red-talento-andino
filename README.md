@@ -32,6 +32,16 @@ flowchart LR
 |---|---|
 | ![Mi cartera](docs/capturas/cartera.png) | ![Ficha](docs/capturas/ficha.png) |
 
+## Resultado
+
+- Un tablero web con siete vistas y alertas por correo que dice, para cada empresa, si podría no renovar, por qué y qué hacer. Con los datos de demostración marca **70 empresas en Prioridad Alta** de las 255 que vencen en los próximos 90 días.
+- Un recálculo independiente en Python da el **mismo puntaje en las 600 empresas** (0 diferencias), además de pasar las revisiones de coherencia de los datos.
+- El tablero se abre en línea, sin instalar nada.
+
+## Mi aporte
+
+Proyecto individual. Diseñé el puntaje de salud y la regla de alerta, simulé los datos en Python, escribí el Apps Script que seudonimiza, une, calcula y envía los correos, construí el tablero en HTML, CSS y JavaScript sin librerías, y validé los resultados.
+
 ## Los datos de demostración
 
 600 empresas afiliadas, 48 eventos y más de 5.000 asistencias entre 2025 y 2026. No son tablas llenadas al azar: [`generar_datos.py`](scripts/generar_datos.py) simula a cada empresa en el tiempo. Se afilia, asiste según su compromiso, responde encuestas y cada año renueva o se retira. También incluye defectos comunes de un CRM: duplicados, campos vacíos y asistentes sin empresa.
@@ -85,4 +95,4 @@ Google Apps Script · JavaScript · HTML y CSS · Google Sheets y Forms · Pytho
 
 ## Autor
 
-**Juan Pablo Cañas Sepúlveda** · [@juanpcase](https://github.com/juanpcase)
+**Juan Pablo Cañas Sepúlveda** · [@juanpcase](https://github.com/juanpcase) · Diciembre de 2026
