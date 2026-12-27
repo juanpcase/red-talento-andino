@@ -215,7 +215,7 @@ TABLAS = {
  "Voz_historica": (["Fuente","Fecha","ID_EMPRESA","Tipo","Texto"], sorted(voz, key=lambda r: r[1])),
  "Movimientos_crm": (["Tipo","Mes"], sorted(mov, key=lambda r: (r[1], r[0]))),
  "Config": (["Parametro","Valor"], [["FECHA_CORTE", CORTE.isoformat()],["FECHA_REFERENCIA_PARTICIPACION", CORTE.isoformat()],["DIAS_ALERTA",90],["PESO_RECENCIA",.35],["PESO_FRECUENCIA",.30],
-    ["PESO_DIVERSIDAD",.20],["PESO_COMUNIDADES",.15],["SAL_SALUDABLE",60],["SAL_PREVENTIVA",40],["SAL_RIESGO",20],["MIN_RESPUESTAS_SATISFACCION",3]]),
+    ["PESO_DIVERSIDAD",.20],["PESO_COMUNIDADES",.15],["SAL_SALUDABLE",60],["SAL_PREVENTIVA",40],["SAL_RIESGO",20],["MIN_RESPUESTAS_SATISFACCION",3],["CEDULAS_PRUEBA","12345"]]),
 }
 
 if __name__ == "__main__":
@@ -225,11 +225,12 @@ if __name__ == "__main__":
             w = csv.writer(fh, lineterminator="\n"); w.writerow(cols); w.writerows(filas)
         print(f"{nombre}: {len(filas)} filas")
 
-    # Libro listo para subir a Google Sheets (las pestañas Respuestas_* las crea Google Forms)
+    # Libro listo para subir a Google Sheets. Las pestañas Respuestas_* las crea Google Forms;
+    # las respuestas simuladas de septiembre a noviembre van en *_simuladas para que el cálculo las siga leyendo
     from openpyxl import Workbook
     libro = Workbook(); libro.remove(libro.active)
     for nombre, (cols, filas) in TABLAS.items():
-        if nombre.startswith("Respuestas_"): continue
+        if nombre.startswith("Respuestas_"): nombre += "_simuladas"
         hoja = libro.create_sheet(nombre); hoja.append(cols); hoja.freeze_panes = "A2"
         for f in filas: hoja.append([None if x == "" else x for x in f])
     libro.save(SALIDA / "base_maestra.xlsx")

@@ -84,6 +84,11 @@ function crearFormularios() {
   props.setProperty('FORM_ENCUESTA', fe.getId());
   SpreadsheetApp.flush();
   Utilities.sleep(4000);
+  // Si la base trae respuestas simuladas con el mismo nombre, se conservan aparte en vez de perderse
+  ['Respuestas_Asistencia', 'Respuestas_Encuesta'].forEach(function (n) {
+    const viejo = ss.getSheetByName(n);
+    if (viejo && !viejo.getFormUrl()) viejo.setName(n + '_simuladas');
+  });
   ss.getSheets().forEach(function (sh) {
     const url = sh.getFormUrl() || '';
     if (url.indexOf(fa.getId()) >= 0) sh.setName('Respuestas_Asistencia');
@@ -176,6 +181,10 @@ function leerYProcesar_() {
   const tabs = {};
   ['Empresas', 'Eventos', 'Asistencia_historica', 'Encuestas_historicas', 'Config', 'Respuestas_Asistencia', 'Respuestas_Encuesta', 'Voz_historica', 'Movimientos_crm']
     .forEach(function (n) { const sh = ss.getSheetByName(n); if (sh) tabs[n] = leerHoja_(sh); });
+  ['Respuestas_Asistencia', 'Respuestas_Encuesta'].forEach(function (n) {   // respuestas simuladas + respuestas reales del formulario
+    const sh = ss.getSheetByName(n + '_simuladas');
+    if (sh) tabs[n] = leerHoja_(sh).concat(tabs[n] || []);
+  });
   return { ss: ss, res: procesar_(tabs, sal, null) };
 }
 
@@ -217,11 +226,12 @@ function enviarAlertas_(ss, lista, asunto, intro) {
     const g = grupos[d].sort(function (a, b) { return a.dias - b.dias; });
     const filas = g.map(function (e) {
       return '<tr><td style="padding:6px;border-bottom:1px solid #eee"><b>' + e.id + '</b><br><span style="color:#667085">' + e.kam + ' · ' + e.nivel + '</span></td>' +
-        '<td style="padding:6px;border-bottom:1px solid #eee">' + e.expira + '<br><b style="color:#c62828">' + e.dias + ' días</b></td>' +
+        '<td style="padding:6px;border-bottom:1px solid #eee">' + e.expira + '<br><b style="color:#c62828">' + (e.dias < 0 ? 'Vencida hace ' + (-e.dias) + ' días' : e.dias + ' días') + '</b></td>' +
         '<td style="padding:6px;border-bottom:1px solid #eee">' + e.sem + ' (' + e.score + ')</td>' +
         '<td style="padding:6px;border-bottom:1px solid #eee">' + e.mot.join(' · ') + '<br><b>Acción:</b> ' + e.acc + '</td></tr>';
     }).join('');
-    const html = '<div style="font-family:Arial,sans-serif;font-size:13px"><h2 style="color:#1f4e79;margin:0 0 6px">Red Talento Andino · Alertas de no renovación</h2><p>' + intro + '</p>' +
+    const corte = g.length && g[0].corte ? ' Días contados desde el corte de datos del ' + g[0].corte + '.' : '';
+    const html = '<div style="font-family:Arial,sans-serif;font-size:13px"><h2 style="color:#1f4e79;margin:0 0 6px">Red Talento Andino · Alertas de no renovación</h2><p>' + intro + corte + '</p>' +
       '<table style="border-collapse:collapse;width:100%;font-size:12px"><tr style="background:#f2f4f7"><th align="left" style="padding:6px">Afiliado</th><th align="left" style="padding:6px">Vence</th><th align="left" style="padding:6px">Semáforo</th><th align="left" style="padding:6px">Motivo y acción sugerida</th></tr>' + filas + '</table>' +
       (url ? '<p><a href="' + url + '">Abrir Mi cartera en el tablero</a></p>' : '') +
       '<p style="color:#667085;font-size:11px">IDs seudónimos. Para identificar a la empresa, cruce el ID con la base de afiliados.</p></div>';
@@ -319,6 +329,10 @@ function sumaExacta_(a) {
   a.forEach(function (x) { const t = s + x; comp += Math.abs(s) >= Math.abs(x) ? (s - t) + x : (x - t) + s; s = t; });
   return s + comp;
 }
+/** Baja satisfacción (1 a 3) o NPS de detractor (0 a 6), del espacio o de la Red. */
+function esDetractor_(r) {
+  return (r.Satisfaccion !== null && r.Satisfaccion <= 3) || (r.NPS_0a10 !== null && r.NPS_0a10 <= 6) || (r.NPS_RED !== null && r.NPS_RED <= 6);
+}
 function media_(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
 /** IDs ya anonimizados (EMP-0001 / P-00001) se mantienen; NIT o cédula reales se convierten en un ID irreversible. */
@@ -348,6 +362,11 @@ function procesar_(tabs, sal, hoy) {
   const U = [['SAL_SALUDABLE', 60], ['SAL_PREVENTIVA', 40], ['SAL_RIESGO', 20]].map(function (p) { return num_(cfg_(cfg, p[0], p[1])); });
   const minr = Math.trunc(num_(cfg_(cfg, 'MIN_RESPUESTAS_SATISFACCION', 3)));
   const sumW = sumaExacta_(W);
+  // Cédulas de las respuestas de prueba (Config: CEDULAS_PRUEBA, separadas por comas). No entran al cálculo.
+  const pruebas = {};
+  String(cfg_(cfg, 'CEDULAS_PRUEBA', '')).split(',').forEach(function (c) { c = c.trim().toUpperCase(); if (c) pruebas[c] = 1; });
+  const esPrueba = function (r) { return !vacio_(r[F.CEDULA]) && pruebas[String(r[F.CEDULA]).trim().toUpperCase()] === 1; };
+  const Q = { filasEmpresas: (tabs.Empresas || []).length, pruebaA: 0, pruebaE: 0, dupA: 0 };
   const nivel = { 'Estándar': 'Esencial', 'Premium': 'Avanzado', 'Elite': 'Estratégico' };
 
   // Empresas
@@ -379,6 +398,7 @@ function procesar_(tabs, sal, hoy) {
     return { N_EVENTO: r.N_EVENTO, ID_EMPRESA: r.ID_EMPRESA, ID_PERSONA: r.ID_PERSONA, Nivel_cargo: r.Nivel_cargo, Origen: 'Histórico' };
   });
   (tabs.Respuestas_Asistencia || []).forEach(function (r) {
+    if (esPrueba(r)) { Q.pruebaA++; return; }
     fa0.push({ N_EVENTO: numEvento_(r[F.EVENTO]), ID_EMPRESA: r[F.NIT], ID_PERSONA: r[F.CEDULA],
       Nivel_cargo: vacio_(r[F.CARGO]) ? null : r[F.CARGO], Origen: 'Formulario' });
   });
@@ -390,7 +410,7 @@ function procesar_(tabs, sal, hoy) {
     if (o.N_EVENTO === null || !o.ID_PERSONA) return;
     o.N_EVENTO = Math.trunc(o.N_EVENTO);
     const k = o.N_EVENTO + '|' + o.ID_PERSONA;
-    if (dupA[k]) return;
+    if (dupA[k]) { Q.dupA++; return; }
     dupA[k] = 1;
     const e = evIdx[o.N_EVENTO];
     o.Fecha = e ? e.Fecha : null;
@@ -406,7 +426,7 @@ function procesar_(tabs, sal, hoy) {
       Satisfaccion: num_(r.Satisfaccion), Conferencistas: num_(r.Conferencistas), Relevancia: num_(r.Relevancia), NPS_0a10: num_(r.NPS_0a10),
       Afiliado_declarado: vacio_(r.Afiliado_declarado) ? null : r.Afiliado_declarado, NPS_RED: null, Origen: 'Histórico' };
   });
-  (tabs.Respuestas_Encuesta || []).forEach(function (r, i) {
+  (tabs.Respuestas_Encuesta || []).filter(function (r) { if (esPrueba(r)) { Q.pruebaE++; return false; } return true; }).forEach(function (r, i) {
     const ts = (F.TS in r) ? r[F.TS] : (('Timestamp' in r) ? r.Timestamp : r[Object.keys(r)[0]]);
     const a = String(vacio_(r[F.AFIL]) ? '' : r[F.AFIL]);
     fe.push({ ID_RESPUESTA: 'FO-' + String(i + 1).padStart(5, '0'), Encuesta: 'Formulario ' + (vacio_(r[F.MOD]) ? '' : r[F.MOD]),
@@ -442,7 +462,7 @@ function procesar_(tabs, sal, hoy) {
       o.Lineas_usadas = x ? Object.keys(x.l).length : 0;
       o.Ultimo_evento = x ? x.ult : null;
       const meses = o.Ultimo_evento ? Math.round((ref - o.Ultimo_evento) / DIA_) / 30.4 : null;
-      o.Meses_sin_asistir = meses === null ? null : redPar_(meses);
+      o.Meses_sin_asistir = meses === null ? null : r_(meses, 1);   // mismo valor que decide la recencia
       const rr = meses === null ? 0 : meses <= 2 ? 1 : meses <= 4 ? .66 : meses <= 7 ? .33 : 0;
       const ff = o.Eventos_12m >= 5 ? 1 : o.Eventos_12m >= 3 ? .66 : o.Eventos_12m >= 1 ? .33 : 0;
       const dd = o.Lineas_usadas >= 3 ? 1 : o.Lineas_usadas === 2 ? .66 : o.Lineas_usadas === 1 ? .33 : 0;
@@ -454,19 +474,26 @@ function procesar_(tabs, sal, hoy) {
   }
   const A = metricas(act);
   const s = {};
+  const desdeD = ref.getTime() - 365 * DIA_, hastaD = ref.getTime() + DIA_;
   fe.forEach(function (r) {
     if (!r.ID_EMPRESA) return;
-    const x = s[r.ID_EMPRESA] || (s[r.ID_EMPRESA] = { n: 0, v: [] });
+    const x = s[r.ID_EMPRESA] || (s[r.ID_EMPRESA] = { n: 0, v: [], det: false });
     x.n++; if (r.Satisfaccion !== null) x.v.push(r.Satisfaccion);
+    const t = r.Fecha ? r.Fecha.getTime() : null;
+    if (t !== null && t > desdeD && t <= hastaD && esDetractor_(r)) x.det = true;
   });
   A.forEach(function (o) {
     const x = s[o.ID_EMPRESA];
     o.Respuestas_encuesta = x ? x.n : 0;
     o.Satisfaccion_prom = (x && x.n >= minr && x.v.length) ? r_(media_(x.v), 2) : null;
     o.Dias_para_vencer = o.Expira ? Math.round((o.Expira - corte) / DIA_) : null;
-    o.Vence_alerta = o.Dias_para_vencer !== null && o.Dias_para_vencer >= 0 && o.Dias_para_vencer <= dias;
+    o.Detractor_12m = !!(x && x.det);
+    // Incluye a las que ya vencieron y siguen activas (periodo de gracia): son las más urgentes
+    o.Vence_alerta = o.Dias_para_vencer !== null && o.Dias_para_vencer <= dias;
     const rc = o.Semaforo === 'Crítico' || o.Semaforo === 'Riesgo';
-    o.Prioridad_alerta = !o.Vence_alerta ? '—' : rc ? 'Alta' : o.Semaforo === 'Atención preventiva' ? 'Media' : 'Baja';
+    // La participación fija el nivel; un detractor reciente (baja satisfacción o NPS) lo sube un nivel
+    const nivelP = rc ? 0 : o.Semaforo === 'Atención preventiva' ? 1 : 2;
+    o.Prioridad_alerta = !o.Vence_alerta ? '—' : ['Alta', 'Media', 'Baja'][Math.max(0, nivelP - (o.Detractor_12m ? 1 : 0))];
   });
 
   // Validación contra canceladas
@@ -477,7 +504,10 @@ function procesar_(tabs, sal, hoy) {
   grupos.forEach(function (g) {
     if (!g[1].length) return;
     const mm = metricas(g[1]);
-    const o = { Grupo: g[0], Empresas: g[1].length, Score_promedio: r_(media_(mm.map(function (x) { return x.Score_salud; })), 1) };
+    const ids = {}; g[1].forEach(function (r) { ids[r.ID_EMPRESA] = 1; });
+    const sat = fe.filter(function (r) { return r.ID_EMPRESA && ids[r.ID_EMPRESA] && r.Satisfaccion !== null; }).map(function (r) { return r.Satisfaccion; });
+    const o = { Grupo: g[0], Empresas: g[1].length, Score_promedio: r_(media_(mm.map(function (x) { return x.Score_salud; })), 1),
+      Satisfaccion: sat.length ? r_(media_(sat), 2) : null, Respuestas: sat.length };
     ['Saludable', 'Atención preventiva', 'Riesgo', 'Crítico'].forEach(function (k) {
       o[k] = r_(100 * mm.filter(function (x) { return x.Semaforo === k; }).length / mm.length, 1);
     });
@@ -485,7 +515,7 @@ function procesar_(tabs, sal, hoy) {
   });
 
   const colsA = ['ID_EMPRESA', 'KAM', 'Tipo', 'Categoria', 'Nivel', 'Sector', 'Ciudad', 'Cargo_titular', 'Estado_membresia', 'Expira', 'Dias_para_vencer', 'Vence_alerta',
-    'Eventos_12m', 'Personas_12m', 'Lineas_usadas', 'Ultimo_evento', 'Meses_sin_asistir', 'Comunidades', 'Respuestas_encuesta', 'Satisfaccion_prom', 'Score_salud', 'Semaforo', 'Prioridad_alerta'];
+    'Eventos_12m', 'Personas_12m', 'Lineas_usadas', 'Ultimo_evento', 'Meses_sin_asistir', 'Comunidades', 'Respuestas_encuesta', 'Satisfaccion_prom', 'Detractor_12m', 'Score_salud', 'Semaforo', 'Prioridad_alerta'];
   const ordenP = { 'Alta': 0, 'Media': 1, 'Baja': 2 };
   const alerta = A.filter(function (o) { return o.Vence_alerta; })
     .sort(function (a, b) { return (ordenP[a.Prioridad_alerta] - ordenP[b.Prioridad_alerta]) || (a.Dias_para_vencer - b.Dias_para_vencer); });
@@ -494,13 +524,16 @@ function procesar_(tabs, sal, hoy) {
     M_Alerta: { cols: colsA, filas: alerta },
     M_Asistencia: { cols: ['N_EVENTO', 'ID_EMPRESA', 'ID_PERSONA', 'Nivel_cargo', 'Origen', 'Fecha', 'Linea', 'Empresa_activa', 'Empresa_en_base'], filas: fa },
     M_Encuestas: { cols: ['ID_RESPUESTA', 'Encuesta', 'Fecha', 'ID_EMPRESA', 'Satisfaccion', 'Conferencistas', 'Relevancia', 'NPS_0a10', 'Afiliado_declarado', 'NPS_RED', 'Origen', 'Anio', 'Empresa_activa'], filas: fe },
-    M_Validacion: { cols: ['Grupo', 'Empresas', 'Score_promedio', 'Saludable', 'Atención preventiva', 'Riesgo', 'Crítico'], filas: val }
+    M_Validacion: { cols: ['Grupo', 'Empresas', 'Score_promedio', 'Saludable', 'Atención preventiva', 'Riesgo', 'Crítico', 'Satisfaccion', 'Respuestas'], filas: val }
   };
   const meta = { corte: fmt_(corte), ref: fmt_(ref), dias: dias, generado: ahora_(),
     nuevas_asistencias: fa.filter(function (r) { return r.Origen === 'Formulario'; }).length,
     nuevas_encuestas: fe.filter(function (r) { return r.Origen === 'Formulario'; }).length, W: W, U: U };
+  meta.pruebas_excluidas = Q.pruebaA + Q.pruebaE;
   const datos = datosTablero_(A, ev, fa, fe, val, meta);
-  ampliar_(datos, A, fa, fe, tabs, ref);
+  ampliar_(datos, A, fa, fe, tabs, ref, E, sal);
+  datos.calidad = calidad_(Q, E, A, ev, fa, fe, datos);
+  modelo.M_Calidad = { cols: ['Problema', 'Registros', 'Tratamiento'], filas: datos.calidad.map(function (c) { return { Problema: c[0], Registros: c[1], Tratamiento: c[2] }; }) };
   return { modelo: modelo, datos: datos };
 }
 
@@ -512,18 +545,18 @@ function datosTablero_(A, ev, fa, fe, val, meta) {
       cargo: txt_(r.Cargo_titular), estado: txt_(r.Estado_membresia), expira: fmt_(r.Expira), dias: r.Dias_para_vencer, v90: r.Vence_alerta,
       ev: r.Eventos_12m, pers: r.Personas_12m, lin: r.Lineas_usadas, ult: fmt_(r.Ultimo_evento), com: esSi_(r.Comunidades),
       resp: r.Respuestas_encuesta, sat: r.Satisfaccion_prom, score: r.Score_salud, sem: r.Semaforo, prio: r.Prioridad_alerta,
-      eventos: Object.keys(evs[r.ID_EMPRESA] || {}).map(Number).sort(function (a, b) { return a - b; }) };
+      corte: meta.corte, eventos: Object.keys(evs[r.ID_EMPRESA] || {}).map(Number).sort(function (a, b) { return a - b; }) };
   });
   const porEv = {};
   fa.forEach(function (r) {
     const x = porEv[r.N_EVENTO] || (porEv[r.N_EVENTO] = { p: {}, e: {}, a: {} });
-    x.p[r.ID_PERSONA] = 1; if (r.ID_EMPRESA) x.e[r.ID_EMPRESA] = 1; if (r.Empresa_activa) x.a[r.ID_EMPRESA] = 1;
+    x.p[r.ID_PERSONA] = r.Nivel_cargo || 'Sin dato'; if (r.ID_EMPRESA) x.e[r.ID_EMPRESA] = 1; if (r.Empresa_activa) x.a[r.ID_EMPRESA] = 1;
   });
   const n_ = function (o) { return o ? Object.keys(o).length : 0; };
   const E = ev.slice().sort(function (a, b) { return a.N_EVENTO - b.N_EVENTO; }).map(function (r) {
     const x = porEv[r.N_EVENTO];
     return { n: r.N_EVENTO, fecha: fmt_(r.Fecha), nombre: txt_(r.Evento, ''), linea: txt_(r.Linea, ''), sub: txt_(r.Sublinea, ''),
-      asis: x ? n_(x.p) : 0, emp: x ? n_(x.e) : 0, afil: x ? n_(x.a) : 0 };
+      asis: x ? n_(x.p) : 0, emp: x ? n_(x.e) : 0, afil: x ? n_(x.a) : 0, car: x ? cuenta_(x.p) : {} };
   });
   const gr = {};
   fe.forEach(function (r) {
@@ -563,6 +596,8 @@ function datosTablero_(A, ev, fa, fe, val, meta) {
     lineas: lineas, validacion: val, prospectos: { registros: fuera.length, empresas: n_(empFuera) }, meta: meta };
 }
 
+function cuenta_(o) { const c = {}; Object.keys(o).forEach(function (k) { c[o[k]] = (c[o[k]] || 0) + 1; }); return c; }
+
 function aCelda_(v) {
   if (v === null || v === undefined || (typeof v === 'number' && isNaN(v))) return '';
   if (esFecha_(v)) return fmt_(v);
@@ -595,7 +630,7 @@ function temasDe_(t) {
   const r = TEMAS_.filter(function (x) { return x[1].test(s); }).map(function (x) { return x[0]; });
   return r.length ? r : ['Otros'];
 }
-function ampliar_(datos, A, fa, fe, tabs, ref) {
+function ampliar_(datos, A, fa, fe, tabs, ref, E, sal) {
   A.forEach(function (o, i) {
     datos.empresas[i].tam = txt_(o.Tamano);
     datos.empresas[i].alta = fmt_(o.Alta);
@@ -603,6 +638,7 @@ function ampliar_(datos, A, fa, fe, tabs, ref) {
     const ma = motivoAccion_(o);
     datos.empresas[i].mot = ma[0];
     datos.empresas[i].acc = ma[1];
+    datos.empresas[i].det = o.Detractor_12m;
   });
   // Personas distintas por nivel de cargo (empresas activas, 12 meses)
   const desde = ref.getTime() - 365 * DIA_, hasta = ref.getTime() + DIA_;
@@ -632,14 +668,26 @@ function ampliar_(datos, A, fa, fe, tabs, ref) {
       s: r.Satisfaccion, p: r.NPS_0a10, a: r.NPS_RED, act: r.Empresa_activa };
   });
   // Voz del afiliado
-  const temas = {}, textos = [];
+  const temas = {}, textos = [], temaEmp = {};
+  let vacios = 0;
+  const sinContenido = function (t) { return /^(ninguna?|nada|todo|n\/?a|no|ok|-+|\.+)$/.test(sinTildes_(t).trim().replace(/[.!¡]+$/, '')); };
+  const pide = function (t, idEmp) {
+    temas[t] = (temas[t] || 0) + 1;
+    const id = seudonimo_(idEmp, 'EMP', sal);
+    if (id) (temaEmp[t] = temaEmp[t] || {})[id] = 1;
+  };
   (tabs.Voz_historica || []).forEach(function (r) {
     if (vacio_(r.Texto)) return;
-    if (r.Tipo === 'Tema pedido (opción)') temas[r.Texto] = (temas[r.Texto] || 0) + 1;
-    else if (r.Tipo === 'Tema pedido') temasDe_(r.Texto).forEach(function (t) { temas[t] = (temas[t] || 0) + 1; });
+    if (r.Tipo === 'Tema pedido (opción)') pide(r.Texto, r.ID_EMPRESA);
+    else if (r.Tipo === 'Tema pedido') temasDe_(r.Texto).forEach(function (t) { pide(t, r.ID_EMPRESA); });
+    else if (sinContenido(r.Texto)) vacios++;
     else textos.push({ tipo: r.Tipo, fuente: r.Fuente, f: fmt_(aFecha_(r.Fecha)), x: String(r.Texto) });
   });
+  datos.vozVacios = vacios;
+  datos.temaEmp = {};
+  Object.keys(temaEmp).forEach(function (t) { datos.temaEmp[t] = Object.keys(temaEmp[t]).sort(); });
   fe.forEach(function (r) {
+    if (r.Mejorar && sinContenido(r.Mejorar)) { datos.vozVacios++; return; }
     if (r.Mejorar) textos.push({ tipo: 'Qué mejorar', fuente: 'Formulario nuevo', f: fmt_(r.Fecha), x: r.Mejorar.replace(/\S+@\S+/g, '[correo]').slice(0, 400) });
   });
   datos.voz = { temas: Object.keys(temas).map(function (k) { return [k, temas[k]]; }).sort(function (a, b) { return b[1] - a[1]; }),
@@ -648,22 +696,58 @@ function ampliar_(datos, A, fa, fe, tabs, ref) {
   const mv = {};
   (tabs.Movimientos_crm || []).forEach(function (r) { const k = r.Tipo + '|' + r.Mes; mv[k] = (mv[k] || 0) + 1; });
   datos.mov = Object.keys(mv).map(function (k) { const p = k.split('|'); return { tipo: p[0], mes: p[1], n: mv[k] }; });
+  // Tasa de renovación y de retiro de los meses que cubre el informe del CRM:
+  // de las afiliaciones que vencían ese mes, cuántas renovaron, cuántas se cancelaron y cuántas siguen en gracia
+  const meses = {}; datos.mov.forEach(function (m) { meses[m.mes] = 1; });
+  const mesDe = function (r) { return r.Expira ? fmt_(r.Expira).slice(0, 7) : ''; };
+  datos.renov = Object.keys(meses).sort().map(function (m) {
+    const ren = datos.mov.filter(function (x) { return x.mes === m && x.tipo === 'Renovación'; }).reduce(function (a, x) { return a + x.n; }, 0);
+    const canc = E.filter(function (r) { return r.Estado_membresia === 'Cancelado' && mesDe(r) === m; }).length;
+    const grac = E.filter(function (r) { return r.Estado_membresia === 'Periodo de Gracia' && mesDe(r) === m; }).length;
+    const v = ren + canc + grac;
+    return { mes: m, ren: ren, canc: canc, grac: grac, venc: v, tren: v ? r_(100 * ren / v, 1) : null, tret: v ? r_(100 * canc / v, 1) : null };
+  });
+}
+
+/** Diagnóstico de calidad: qué problema tienen los datos, cuántos registros toca y cómo se trató. */
+function calidad_(Q, E, A, ev, fa, fe, datos) {
+  const conAsis = {}; fa.forEach(function (r) { conAsis[r.N_EVENTO] = 1; });
+  const vacio = function (k) { return A.filter(function (o) { return vacio_(o[k]) || o[k] === 'Sin dato'; }).length; };
+  const filas = [
+    ['Empresas repetidas en la exportación del CRM', Q.filasEmpresas - E.length, 'Se deja una sola fila por ID_EMPRESA (las copias son idénticas).'],
+    ['Asistencias repetidas (misma persona y evento)', Q.dupA, 'Se cuentan una sola vez.'],
+    ['Respuestas de prueba de los formularios', Q.pruebaA + Q.pruebaE, 'Se excluyen por cédula (Config: CEDULAS_PRUEBA).'],
+    ['Asistencias sin NIT de empresa', fa.filter(function (r) { return !r.ID_EMPRESA; }).length, 'Cuentan en el total del evento, no en ninguna empresa. El formulario nuevo pide NIT obligatorio.'],
+    ['Encuestas sin NIT de empresa', fe.filter(function (r) { return !r.ID_EMPRESA; }).length, 'Cuentan en satisfacción y NPS generales, no en la ficha de la empresa.'],
+    ['Encuestas históricas que no dicen el evento', fe.filter(function (r) { return r.Origen === 'Histórico'; }).length, 'Se analizan por formato y trimestre; por evento y línea solo desde el formulario nuevo.'],
+    ['Afiliados activos sin ciudad', vacio('Ciudad'), 'Se muestran como «Sin dato» en filtros y gráficos.'],
+    ['Afiliados activos sin tamaño', vacio('Tamano'), 'Se muestran como «Sin dato» en filtros y gráficos.'],
+    ['Afiliados activos sin ejecutiva asignada', A.filter(function (o) { return o.KAM === 'Sin asignar'; }).length, 'Quedan en «Sin asignar»; sus alertas llegan al responsable del proyecto.'],
+    ['Afiliados activos con la membresía ya vencida (periodo de gracia)', A.filter(function (o) { return o.Dias_para_vencer !== null && o.Dias_para_vencer < 0; }).length, 'Entran a la alerta como vencidas, con prioridad según su semáforo.'],
+    ['Eventos sin ninguna asistencia registrada', ev.filter(function (r) { return !conAsis[r.N_EVENTO]; }).length, 'Se ocultan del listado de eventos; revisar si falta cargar su asistencia.'],
+    ['Comentarios sin contenido («Ninguna», «Todo», «N/A»)', datos.vozVacios || 0, 'Se excluyen de la lista de comentarios.']
+  ];
+  delete datos.vozVacios;
+  return filas;
 }
 
 /** Motivo del riesgo (qué dimensión del semáforo falla) y acción sugerida para la ejecutiva. */
 function motivoAccion_(o) {
   const m = [], ev = o.Eventos_12m, msa = o.Meses_sin_asistir, com = esSi_(o.Comunidades);
   if (ev === 0) m.push('Sin asistencia en 12 meses');
-  else if (msa !== null && msa > 4) m.push('Sin asistir hace ' + msa + ' meses');
+  else if (msa !== null && msa > 4) m.push('Sin asistir hace ' + String(msa).replace('.', ',') + ' meses');
   if (ev > 0 && ev <= 2) m.push(ev === 1 ? 'Solo 1 evento en 12 meses' : 'Solo 2 eventos en 12 meses');
   if (ev > 0 && o.Lineas_usadas <= 1) m.push('Usa 1 sola línea');
   if (!com) m.push('Sin comunidad');
   if (o.Personas_12m === 1) m.push('Participa 1 sola persona');
+  if (o.Detractor_12m) m.push('Calificación baja reciente');
   let a = ev === 0 ? 'Llamada de valor: recordar beneficios del nivel e invitar al próximo evento'
     : (msa !== null && msa > 4) ? 'Reactivar: invitar al próximo evento de su línea habitual'
     : o.Lineas_usadas <= 1 ? 'Proponer otra línea (Talleres, Círculos o Cumbres)'
     : 'Mantener el contacto y presentar la oferta de renovación';
   if (!com) a += ' · vincular a una comunidad';
   if (o.Personas_12m === 1) a += ' · sumar otra persona del área';
+  if (o.Detractor_12m) a = 'Llamada personal por la calificación baja antes de ofrecer la renovación · ' + a;
+  if (o.Dias_para_vencer !== null && o.Dias_para_vencer < 0) a = 'Contactar ya: la membresía venció y sigue en periodo de gracia · ' + a;
   return [m.length ? m : ['Sin señales de riesgo'], a];
 }

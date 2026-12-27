@@ -53,9 +53,26 @@ tab = pd.DataFrame(D["empresas"]).set_index("id")
 dif = (act.score - tab.score).abs()
 revisar("Puntaje de salud igual en las 600 empresas", bool((dif == 0).all()), f"{int((dif > 0).sum())} diferencias")
 dias = (pd.to_datetime(act.Fecha_expiracion) - corte).dt.days
-alta_p = int((dias.between(0, 90) & (act.score < 40)).sum())
+# Detractor reciente: satisfacción 1-3 o NPS 0-6 (espacio o Red) en los 12 meses previos al corte
+eh = T["Encuestas_historicas"]
+r = pd.concat([pd.DataFrame({"e": eh.ID_EMPRESA, "f": pd.to_datetime(eh.Fecha), "s": eh.Satisfaccion, "p": eh.NPS_0a10, "a": None}),
+    pd.DataFrame({"e": enc["NIT de la empresa"], "f": pd.to_datetime(enc["Marca temporal"]).dt.normalize(), "s": enc["Satisfacción general"],
+                  "p": enc["¿Qué tan probable es que recomiendes este espacio a un colega?"], "a": enc["¿Qué tan probable es que recomiendes la Red a un colega?"]})])
+r = r[(r.f > corte - pd.Timedelta(days=365)) & (r.f <= corte)]
+det = set(r[(r.s <= 3) | (r.p <= 6) | (r.a.astype(float) <= 6)].e.dropna())
+act["det"] = act.index.isin(det)
+revisar("Calificación baja reciente", int(act.det.sum()) == int(tab.det.sum()), int(act.det.sum()))
+v90 = dias <= 90                      # incluye las vencidas que siguen activas (periodo de gracia)
+alta_p = int((v90 & ((act.score < 40) | ((act.score < 60) & act.det))).sum())
 revisar("Prioridad Alta", alta_p == (tab.prio == "Alta").sum(), alta_p)
-revisar("Vencen en 90 días", int(dias.between(0, 90).sum()) == int(tab.v90.sum()), int(dias.between(0, 90).sum()))
+revisar("Vencen en 90 días o ya vencidas en gracia", int(v90.sum()) == int(tab.v90.sum()), f"{int(v90.sum())}, {int((dias < 0).sum())} en gracia")
+mov = T["Movimientos_crm"]
+for m in sorted(mov.Mes.unique()):
+    ren = int(((mov.Mes == m) & (mov.Tipo == "Renovación")).sum())
+    mes = emp.Fecha_expiracion.str[:7] == m
+    canc = int((mes & (emp.Estado_membresia == "Cancelado")).sum()); grac = int((mes & (emp.Estado_membresia == "Periodo de Gracia")).sum())
+    t = next(x for x in D["renov"] if x["mes"] == m)
+    revisar(f"Tasa de renovación {m}", (t["ren"], t["canc"], t["grac"]) == (ren, canc, grac), f"{100 * ren / (ren + canc + grac):.0f} %")
 revisar("Participación en 12 meses", int((act.n > 0).sum()) == int((tab.ev > 0).sum()), f"{(act.n > 0).mean():.1%}")
 q = pd.concat([T["Encuestas_historicas"].NPS_0a10.dropna(), enc["¿Qué tan probable es que recomiendes este espacio a un colega?"]])
 nps = round(100 * ((q >= 9).mean() - (q <= 6).mean()))
