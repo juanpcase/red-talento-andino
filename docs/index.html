@@ -281,7 +281,7 @@ function dir(E){const N=E.length,P=PER[G.per][0].toLowerCase();
  bars($('#mov'),mk.map(m=>[m,al[m]||0]),0,r=>`${r[1]} altas`);
  const rn=D.renov||[];$('#ren').innerHTML=rn.length?tabla(['Mes','Vencían','Renovaron','Se retiraron','En gracia','Tasa de renovación','Tasa de retiro'],rn.map(r=>[r.mes,r.venc,r.ren,r.canc,r.grac,r.tren==null?'—':dec(r.tren)+' %',r.tret==null?'—':dec(r.tret)+' %'])) +'<p class="note">De las afiliaciones que vencían cada mes: renovadas según el informe del CRM, canceladas según su estado y las que siguen activas en periodo de gracia. Base completa, sin filtros.</p>':'';
  const mv=D.mov||[];$('#mov').insertAdjacentHTML('beforeend',(mv.length?'<p class="note" style="margin-top:10px"><b>Informes del CRM (últimos 2 meses):</b> '+mv.map(x=>`${x.tipo} ${x.mes}: ${x.n}`).join(' · ')+'</p>':'')+
-  `<p class="note">Altas: afiliados activos según su fecha de afiliación (${E.filter(e=>!e.alta).length} sin fecha). Retiros: no medibles hasta que el CRM registre la fecha de cancelación (ver Recomendaciones de captura).</p>`);
+  `<p class="note">Altas: afiliados activos según su fecha de afiliación (${E.filter(e=>!e.alta).length} sin fecha). Tasa de retiro: solo para los meses del informe del CRM; los meses anteriores no son medibles hasta que el CRM registre la fecha de cancelación (ver Recomendaciones de captura).</p>`);
  distrib(E);
  const pe=E.filter(e=>e.ev>0),gp=[['1 persona',pe.filter(e=>e.pers==1).length],['2–3 personas',pe.filter(e=>e.pers>=2&&e.pers<=3).length],['4 o más',pe.filter(e=>e.pers>=4).length]];
  bars($('#pEmp'),gp,pe.length,r=>`${r[1]} · ${pct(r[1],pe.length)}`);
